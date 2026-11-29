@@ -1,4 +1,4 @@
-# Take a Break Webapp
+# Take a Break
 
 Aplicacao web do projeto Take a Break, desenvolvida com Spring Boot + Thymeleaf + MySQL.
 
@@ -70,7 +70,9 @@ Depois pode iniciar o jar em `webapp/target/`.
 
 ## 6. Aceder a aplicacao
 
-- URL: `http://localhost:8081`
+- Nome do site: `Take a Break`
+- URL de producao (Render): `https://takeabreak-webapp.onrender.com`
+- URL local: `http://localhost:8081`
 - Porta definida em `application.properties` por `server.port=8081`
 
 ## 7. Processo de inicializacao de dados

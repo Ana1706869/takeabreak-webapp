@@ -293,7 +293,7 @@ public class AuthService {
     }
 
     private static boolean validarMorada(String morada) {
-        Pattern pattern = Pattern.compile("^[A-Za-zÀ-ÖØ-öø-ÿ0-9 .,'/-]{3,160}$");
+        Pattern pattern = Pattern.compile("^[A-Za-zÀ-ÖØ-öø-ÿºª0-9 .,'/-]{3,160}$");
         return pattern.matcher(morada).matches();
     }
 
