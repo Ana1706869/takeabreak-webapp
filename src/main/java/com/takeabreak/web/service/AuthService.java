@@ -3,13 +3,14 @@ package com.takeabreak.web.service;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
-import jakarta.annotation.PostConstruct;
-import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
 
 import com.takeabreak.web.model.Funcionario;
 import com.takeabreak.web.repository.FolgaRepository;
 import com.takeabreak.web.repository.FuncionarioRepository;
+
+import jakarta.annotation.PostConstruct;
 
 @Service
 public class AuthService {
@@ -293,7 +294,7 @@ public class AuthService {
     }
 
     private static boolean validarMorada(String morada) {
-        Pattern pattern = Pattern.compile("^[A-Za-zÀ-ÖØ-öø-ÿºª0-9 .,'/-]{3,160}$");
+        Pattern pattern = Pattern.compile("^[A-Za-zÀ-ÖØ-öø-ÿºª0-9 .,'/\\-]{3,160}$");
         return pattern.matcher(morada).matches();
     }
 
