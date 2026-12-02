@@ -5,11 +5,8 @@ import java.math.RoundingMode;
 import java.text.Normalizer;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import org.springframework.stereotype.Service;
@@ -177,34 +174,13 @@ public class FolgaService {
 
     private ResultadoValidacao validarFerias(Funcionario funcionario, LocalDate dataInicio,
                                              LocalDate dataFim, long diasUteis, int ano) {
-        LocalDate hoje = LocalDate.now();
-        LocalDate dataAdmissao = funcionario.dataAdmissao();
-
         // 1. Max 30 dias úteis/ano - Contar dias úteis das férias já aprovadas
         long diasFeriasUteisNoAno = contarDiasUteisFerias(funcionario.funcionarioId(), ano);
         if (diasFeriasUteisNoAno + diasUteis > 30) {
             return new ResultadoValidacao(false, BigDecimal.ZERO);
         }
 
-        // 2. Se no ano de admissão: max 15 dias úteis total e max 2 dias úteis/mês
-        if (ano == dataAdmissao.getYear()) {
-            if (diasFeriasUteisNoAno + diasUteis > 15) {
-                return new ResultadoValidacao(false, BigDecimal.ZERO);
-            }
-            // Validar máximo 2 dias úteis por mês
-            if (!validarMaxDiasPorMes(dataInicio, dataFim, 2)) {
-                return new ResultadoValidacao(false, BigDecimal.ZERO);
-            }
-        } else {
-            // 3. Exigir MAIS de 6 meses desde admissão (fora do ano de admissão)
-            // Requisito: "intervalo superior a 6 meses" = > 6 meses
-            long mesesDesdeAdmissao = ChronoUnit.MONTHS.between(dataAdmissao, hoje);
-            if (mesesDesdeAdmissao <= 6) {
-                return new ResultadoValidacao(false, BigDecimal.ZERO);
-            }
-        }
-
-        // 4. Validar período (1 maio - 31 outubro): data fim deve ser <= 30 abr do ano seguinte
+        // 2. Validar período (1 maio - 31 outubro): data fim deve ser <= 30 abr do ano seguinte
         if (dataInicio.getMonthValue() >= 5 && dataInicio.getMonthValue() <= 10) {
             LocalDate teto = LocalDate.of(dataInicio.getYear() + 1, 4, 30);
             if (dataFim.isAfter(teto)) {
@@ -243,24 +219,6 @@ public class FolgaService {
         // Verificar se existe overlap com QUALQUER ausência aprovada de QUALQUER funcionário
         long count = folgaRepository.contarAusenciasAprovadosCualquerFuncionario(dataInicio, dataFim);
         return count > 0;
-    }
-
-    private boolean validarMaxDiasPorMes(LocalDate inicio, LocalDate fim, int maxDiasPerMes) {
-        // Contar dias úteis por mês e verificar que nenhum mês excede o máximo
-        Map<YearMonth, Integer> diasPorMes = new HashMap<>();
-        LocalDate atual = inicio;
-        
-        while (!atual.isAfter(fim)) {
-            DayOfWeek dow = atual.getDayOfWeek();
-            if (dow != DayOfWeek.SATURDAY && dow != DayOfWeek.SUNDAY) {
-                YearMonth mes = YearMonth.from(atual);
-                diasPorMes.put(mes, diasPorMes.getOrDefault(mes, 0) + 1);
-            }
-            atual = atual.plusDays(1);
-        }
-        
-        // Verificar se algum mês excede o máximo
-        return diasPorMes.values().stream().allMatch(d -> d <= maxDiasPerMes);
     }
 
     private long contarDiasUteisFerias(Long funcionarioId, int ano) {
